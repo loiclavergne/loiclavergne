@@ -1,27 +1,134 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Coming Soon</title>
-  <meta name="description" content="This site is under construction. Coming soon." />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loïc Lavergne</title>
+  <meta name="description" content="Greetings, programs!">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <link href="main.css" rel="stylesheet">
+  <meta name="theme-color" content="#f5f6f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+
+  <!-- Favicons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
+
+  <style>
+    :root {
+      --bg: #f5f6f7;
+      --fg: #101317;
+      --dim: #5b636d;
+      --accent: #FF4F00;
+      --dot: rgba(16, 19, 23, .09);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d10;
+        --fg: #e7e9ec;
+        --dim: #8a929c;
+        --dot: rgba(231, 233, 236, .07);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--fg);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    h1 {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .5em;
+      font-size: clamp(18px, 3.6vw, 44px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+    }
+    .prompt { color: var(--accent); }
+    .line { white-space: pre-wrap; }
+    .cursor {
+      display: inline-block;
+      width: .55em;
+      height: 1em;
+      margin-left: .06em;
+      vertical-align: -.12em;
+      background: var(--accent);
+      animation: blink 1.06s steps(1, end) infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+    /* Apple logo (U+F8FF): a private-use glyph that only Apple fonts draw,
+       so it is shown on Apple devices only. */
+    .made-on {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      margin: 0;
+      text-align: center;
+      color: var(--dim);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .made-on[hidden] { display: none; }
+  </style>
 </head>
 <body>
-  <main class="wrap">
-    <section class="card" aria-label="Coming soon">
-      <h1>Coming soon.</h1>
-      <p>This site is under construction.<br/>Working on something clean, fast, and simple.</p>
-      <div class="hairline" aria-hidden="true"></div>
-      <footer>© Loïc Lavergne <span id="y"></span></footer>
-    </section>
+  <main>
+    <h1 aria-label="Greetings, programs!">
+      <span class="prompt" aria-hidden="true">&gt;</span>
+      <span class="line" aria-hidden="true"><span id="typed"></span><span class="cursor"></span></span>
+    </h1>
   </main>
 
+  <footer class="made-on" id="made-on" aria-hidden="true" hidden>&#xF8FF;</footer>
+
   <script>
-    document.getElementById("y").textContent = new Date().getFullYear();
+    (function () {
+      var TEXT = 'Greetings, programs!';
+      var SPEED = 75; // ms per character (base)
+
+      // Show the Apple logo only where it can render (macOS, iOS, iPadOS).
+      var ua = navigator.userAgent || '';
+      var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      if (/Mac|iPhone|iPad|iPod/.test(plat) || /Macintosh|iPhone|iPad|iPod/.test(ua)) {
+        document.getElementById('made-on').hidden = false;
+      }
+
+      // Typing effect.
+      var out = document.getElementById('typed');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { out.textContent = TEXT; return; }
+
+      var i = 0;
+      function tick() {
+        i++;
+        out.textContent = TEXT.slice(0, i);
+        if (i >= TEXT.length) return;
+        var ch = TEXT.charAt(i - 1);
+        setTimeout(tick, SPEED + Math.random() * SPEED * 0.8 + (ch === ',' ? SPEED * 3 : 0));
+      }
+      setTimeout(tick, 700);
+    })();
   </script>
 </body>
 </html>
