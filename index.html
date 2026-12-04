@@ -8,17 +8,9 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f5f6f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
-
-  <!-- Favicons -->
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-  <!-- Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
-
   <style>
     :root {
       --bg: #f5f6f7;
@@ -35,34 +27,40 @@
         --dot: rgba(231, 233, 236, .07);
       }
     }
-    * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
     body {
-      min-height: 100vh;
-      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
       color: var(--fg);
       background-color: var(--bg);
       background-image: radial-gradient(var(--dot) 1px, transparent 1px);
       background-size: 24px 24px;
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
     h1 {
       margin: 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: .5em;
       font-size: clamp(18px, 3.6vw, 44px);
       font-weight: 500;
       line-height: 1.15;
-      letter-spacing: -.02em;
+      white-space: nowrap;
     }
-    .prompt { color: var(--accent); }
-    .line { white-space: pre-wrap; }
+    .prompt { color: var(--accent); margin-right: .5em; }
+
+    /* Typing effect: the text is revealed one character (1ch) at a time,
+       with a short pause after the comma. */
+    .typed {
+      display: inline-block;
+      vertical-align: top;
+      overflow: hidden;
+      animation: type 2.3s .7s both;
+    }
+    @keyframes type {
+      0%   { width: 0;    animation-timing-function: steps(10, start); }
+      45%  { width: 10ch; }
+      55%  { width: 10ch; animation-timing-function: steps(10, start); }
+      100% { width: 20ch; }
+    }
     .cursor {
       display: inline-block;
       width: .55em;
@@ -72,63 +70,32 @@
       background: var(--accent);
       animation: blink 1.06s steps(1, end) infinite;
     }
-    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .typed, .cursor { animation: none; } }
 
-    /* Apple logo (U+F8FF): a private-use glyph that only Apple fonts draw,
-       so it is shown on Apple devices only. */
+    /* Apple logo (U+F8FF): a private-use glyph that only Apple fonts draw.
+       CSS can't tell the operating system, so it's shown in Safari's engine only
+       (every browser on iPhone and iPad, Safari on Mac). */
     .made-on {
+      display: none;
       position: fixed;
       left: 0;
       right: 0;
-      bottom: max(20px, env(safe-area-inset-bottom));
+      bottom: 20px;
       margin: 0;
       text-align: center;
       color: var(--dim);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
       font-size: 16px;
       line-height: 1;
     }
-    .made-on[hidden] { display: none; }
+    @supports (font: -apple-system-body) { .made-on { display: block; } }
   </style>
 </head>
 <body>
   <main>
-    <h1 aria-label="Greetings, programs!">
-      <span class="prompt" aria-hidden="true">&gt;</span>
-      <span class="line" aria-hidden="true"><span id="typed"></span><span class="cursor"></span></span>
-    </h1>
+    <h1><span class="prompt" aria-hidden="true">&gt;</span><span class="typed">Greetings, programs!</span><span class="cursor" aria-hidden="true"></span></h1>
   </main>
-
-  <footer class="made-on" id="made-on" aria-hidden="true" hidden>&#xF8FF;</footer>
-
-  <script>
-    (function () {
-      var TEXT = 'Greetings, programs!';
-      var SPEED = 75; // ms per character (base)
-
-      // Show the Apple logo only where it can render (macOS, iOS, iPadOS).
-      var ua = navigator.userAgent || '';
-      var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-      if (/Mac|iPhone|iPad|iPod/.test(plat) || /Macintosh|iPhone|iPad|iPod/.test(ua)) {
-        document.getElementById('made-on').hidden = false;
-      }
-
-      // Typing effect.
-      var out = document.getElementById('typed');
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) { out.textContent = TEXT; return; }
-
-      var i = 0;
-      function tick() {
-        i++;
-        out.textContent = TEXT.slice(0, i);
-        if (i >= TEXT.length) return;
-        var ch = TEXT.charAt(i - 1);
-        setTimeout(tick, SPEED + Math.random() * SPEED * 0.8 + (ch === ',' ? SPEED * 3 : 0));
-      }
-      setTimeout(tick, 700);
-    })();
-  </script>
+  <footer class="made-on" aria-hidden="true">&#xF8FF;</footer>
 </body>
 </html>
